@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar System Explorer Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #1a202c, #2d3748, #000000);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stars {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: twinkle 4s infinite alternate ease-in-out;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        .orbital-path {
+            position: absolute;
+            border: 1px solid rgba(156, 163, 175, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .celestial-body {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 8px;
+            margin: -8px;
+        }
+        
+        .celestial-body:hover {
+            transform: scale(1.25);
+        }
+        
+        .celestial-body.discovered {
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.6);
+        }
+        
+        .sun {
+            box-shadow: 0 0 20px #FFD700;
+        }
+        
+        .body-label {
+            position: absolute;
+            font-size: 12px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 4px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+        
+        .discovery-star {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            color: #fbbf24;
+            font-size: 8px;
+        }
+        
+        .controls {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 16px;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .controls button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .controls button:hover {
+            background: #2563eb;
+        }
+        
+        .controls button.green { background: #059669; }
+        .controls button.green:hover { background: #047857; }
+        .controls button.purple { background: #7c3aed; }
+        .controls button.purple:hover { background: #6d28d9; }
+        
+        .keyboard-hint {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        
+        .help-panel {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 16px;
+            border-radius: 8px;
+            color: white;
+            max-width: 300px;
+        }
+        
+        .help-panel h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        
+        .help-panel ul {
+            list-style: none;
+            font-size: 14px;
+        }
+        
+        .help-panel li {
+            margin-bottom: 4px;
+        }
+        
+        .closeup-modal {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .closeup-content {
+            background: #1f2937;
+            padding: 32px;
+            border-radius: 8px;
+            color: white;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .closeup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .closeup-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fbbf24;
+            margin-bottom: 8px;
+        }
+        
+        .closeup-type {
+            color: #93c5fd;
+            font-size: 16px;
+        }
+        
+        .close-button {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .close-button:hover {
+            color: white;
+        }
+        
+        .planet-visual {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            border: 4px solid #fbbf24;
+        }
+        
+        .planet-description {
+            text-align: center;
+            color: #d1d5db;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+        
+        .fun-fact {
+            background: rgba(30, 58, 138, 0.5);
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .facts-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .facts-list {
+            list-style: none;
+        }
+        
+        .facts-list li {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .completion-modal {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .completion-content {
+            background: linear-gradient(45deg, #7c3aed, #3b82f6);
+            padding: 32px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+        }
+        
+        .completion-content h2 {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+        
+        .completion-content button {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .celestial-body.jupiter {
+            position: relative;
+        }
+        
+        .jupiter-spot {
+            position: absolute;
+            width: 30%;
+            height: 20%;
+            background: #8B4513;
+            border-radius: 50%;
+            top: 45%;
+            left: 25%;
+        }
+        
+        .celestial-body.saturn {
+            position: relative;
+        }
+        
+        .saturn-rings {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+            pointer-events: none;
+        }
+        
+        .saturn-rings.ring1 {
+            width: 140%;
+            height: 50%;
+            border-width: 1px;
+        }
+        
+        .saturn-rings.ring2 {
+            width: 160%;
+            height: 60%;
+            border-width: 2px;
+        }
+        
+        .saturn-rings.ring3 {
+            width: 180%;
+            height: 70%;
+            border-width: 1px;
+        }
+        
+        .celestial-body.neptune {
+            position: relative;
+        }
+        
+        .neptune-spot {
+            position: absolute;
+            width: 25%;
+            height: 20%;
+            background: #000080;
+            border-radius: 50%;
+            top: 30%;
+            right: 20%;
+        }
+        
+        .celestial-body.earth {
+            position: relative;
+        }
+        
+        .earth-clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 60% 30%, rgba(255,255,255,0.3), transparent 40%);
+            border-radius: 50%;
+            top: 0;
+            left: 0;
+            animation: cloud-drift 20s infinite linear;
+        }
+        
+        @keyframes cloud-drift {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .celestial-body.haumea {
+            border-radius: 60% 40% 40% 60% / 40% 60% 40% 60%;
+            animation: haumea-spin 4s infinite linear;
+        }
+        
+        @keyframes haumea-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .asteroid-cluster, .kuiper-cluster {
+            position: absolute;
+        }
+        
+        .asteroid-piece, .kuiper-piece {
+            position: absolute;
+            background: #A0A0A0;
+            border-radius: 50%;
+            width: 3px;
+            height: 3px;
+        }
+        
+        .kuiper-piece {
+            background: #B0B0B0;
+        }
+        
+        .moons-section {
+            margin-top: 24px;
+            border-top: 1px solid #4b5563;
+            padding-top: 16px;
+        }
+        
+        .moons-list {
+            list-style: none;
+            padding: 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .moon-item {
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        
+        .moon-clickable {
+            color: #93c5fd;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .moon-clickable:hover {
+            text-decoration: underline;
+        }
+
+        .discovery-ripple {
+            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8);
+            animation: ripple 0.7s ease-out;
+        }
+
+        @keyframes ripple {
+            from {
+                box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8);
+            }
+            to {
+                box-shadow: 0 0 0 40px rgba(251, 191, 36, 0);
+            }
+        }
+
+        .undiscovered-glow {
+            box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.5);
+            animation: pulse 3s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.3); }
+            to { box-shadow: 0 0 20px 8px rgba(255, 255, 255, 0.7); }
+        }
+
+        /* Makes the 8 planets always stand out with a prominent, warm glow */
+        .celestial-body.planet {
+            /* A stronger, warmer glow to signify importance */
+            box-shadow: 0 0 12px 3px rgba(255, 230, 200, 0.5);
+            z-index: 5; /* Ensures planets render on top of moons */
+        }
+
+        .celestial-body.moon {
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+            z-index: 4;
+        }
+        
+        .celestial-body.moon:hover {
+            opacity: 1.0;
+        }
+
+        .is-clickable:not(.discovered) {
+            animation: pulse-clickable 2.5s infinite alternate ease-in-out;
+        }
+        
+        .is-clickable:not(.discovered):hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes pulse-clickable {
+            from { box-shadow: 0 0 12px 3px rgba(135, 206, 250, 0.4); }
+            to   { box-shadow: 0 0 18px 6px rgba(135, 206, 250, 0.8); }
+        }
+
+        /* NEW: Enhanced visual feedback for undiscovered objects */
+        .undiscovered-hint {
+            position: relative;
+        }
+        
+        .undiscovered-hint::before {
+            content: '?';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: rgba(251, 191, 36, 0.8);
+            color: #000;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-3px); }
+            60% { transform: translateY(-2px); }
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .zoom-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        /* Loading indicator for performance optimization */
+        .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container" class="game-container"></div>
+
+    <script>
+        class SolarSystemGame {
+            constructor() {
+                this.selectedBody = null;
+                this.isAnimating = true;
+                this.score = 0;
+                this.discoveredBodies = new Set();
+                this.showInfo = false;
+                this.showCloseup = false;
+                this.rotationAngles = {};
+                this.scale = 1.0;
+                
+                // PERFORMANCE FIX: Cache DOM elements to avoid repeated creation/removal
+                this.cachedOrbitalPaths = {};
+                this.cachedClusterPieces = {};
+                this.lastFrameTime = 0;
+                this.frameSkipThreshold = 16; // Minimum ms between frames for 60fps cap
+                
+                this.celestialBodies = {
+                    sun: {
+                        name: 'Sun', type: 'Star', size: 40, distance: 0,
+                        visuals: { background: 'radial-gradient(circle, #FFD700, #FFA500, #FF6347)' },
+                        facts: [ 'The Sun is a massive star that provides light and heat to our solar system', 'It\'s so big that about 1.3 million Earths could fit inside it!', 'The Sun is about 4.6 billion years old' ],
+                        funFact: 'The Sun is so bright that even from 93 million miles away, you should never look directly at it!',
+                        closeupDescription: 'A massive ball of burning gas with solar flares and sunspots visible on its surface.',
+                        details: { diameter: '1.39 million km', gravity: '274 m/s²', surfaceTemp: '5,505 °C' }
+                    },
+                    mercury: {
+                        name: 'Mercury', type: 'Planet', size: 12, distance: 80, speed: 4,
+                        visuals: { background: 'radial-gradient(circle, #B8860B, #8C7853, #696969)' },
+                        facts: [ 'Mercury is the smallest planet and closest to the Sun', 'A day on Mercury lasts 59 Earth days, but a year is only 88 Earth days!', 'It has no atmosphere, so there\'s no weather' ],
+                        funFact: 'Mercury can be 800°F during the day and -300°F at night!',
+                        closeupDescription: 'A heavily cratered, rocky world with extreme temperature variations.',
+                        details: { diameter: '4,879 km', gravity: '3.7 m/s²', dayLength: '59 Earth days' }
+                    },
+                    venus: {
+                        name: 'Venus', type: 'Planet', size: 16, distance: 110, speed: 3.2,
+                        visuals: { background: 'radial-gradient(circle, #FFFF99, #FFC649, #FF8C00)' },
+                        facts: [ 'Venus is the hottest planet in our solar system', 'It spins backwards compared to most other planets', 'Venus is covered in thick, toxic clouds' ],
+                        funFact: 'Venus is sometimes called Earth\'s "evil twin" because it\'s similar in size but deadly!',
+                        closeupDescription: 'A volcanic world shrouded in thick, swirling clouds of sulfuric acid.',
+                        details: { diameter: '12,104 km', gravity: '8.87 m/s²', dayLength: '243 Earth days' }
+                    },
+                    earth: {
+                        name: 'Earth', type: 'Planet', size: 18, distance: 140, speed: 2.8,
+                        visuals: { 
+                            background: `
+                                radial-gradient(ellipse at 50% 10%, white 5%, transparent 30%),
+                                radial-gradient(ellipse at 35% 40%, #228b22 15%, #deb887 35%, transparent 60%),
+                                radial-gradient(ellipse at 65% 50%, #228b22 20%, #deb887 45%, transparent 70%),
+                                radial-gradient(circle at 35% 25%, #87CEEB, #6B93D6, #1E90FF)
+                            `
+                        },
+                        facts: [ 'Earth is the only known planet with life.', 'About 71% of Earth\'s surface is covered by water.', 'Earth has one natural satellite: the Moon.' ],
+                        funFact: 'Earth is the only planet not named after a Roman or Greek god!',
+                        closeupDescription: 'The blue marble - our home world with swirling white clouds, blue oceans, and green continents.',
+                        details: { diameter: '12,742 km', gravity: '9.8 m/s²', dayLength: '24 hours' },
+                        moons: [
+                            { key: 'moon', name: 'The Moon', size: 5, distance: 25, speed: 2.5, visuals: { background: '#B0C4DE' } }
+                        ]
+                    },
+                    mars: {
+                        name: 'Mars', type: 'Planet', size: 15, distance: 170, speed: 2.4,
+                        visuals: { background: 'radial-gradient(circle at 20% 20%, white 1%, #FF6347 10%, #CD5C5C, #8B4513)' },
+                        facts: [ 'Mars is called the "Red Planet" because of iron oxide (rust) on its surface', 'Mars has the largest volcano in the solar system: Olympus Mons', 'It has two small moons: Phobos and Deimos' ],
+                        funFact: 'Scientists are planning to send humans to Mars in the future!',
+                        closeupDescription: 'The red planet with massive canyons, polar ice caps, and the tallest volcano in the solar system.',
+                        details: { diameter: '6,779 km', gravity: '3.72 m/s²', dayLength: '24.6 hours' },
+                        moons: [
+                            { key: 'phobos', name: 'Phobos', size: 3, distance: 15, speed: 3, visuals: { background: '#A9A9A9' } },
+                            { key: 'deimos', name: 'Deimos', size: 2, distance: 20, speed: 2, visuals: { background: '#D3D3D3' } }
+                        ]
+                    },
+                    asteroidBelt: {
+                        name: 'Asteroid Belt', type: 'Asteroid Belt', size: 14, distance: 220, speed: 1.8, isCluster: true,
+                        visuals: { background: 'transparent' },
+                        facts: [ 'The asteroid belt contains thousands of rocky objects', 'Most asteroids are made of rock and metal', 'The largest asteroid is Ceres, which is also a dwarf planet' ],
+                        funFact: 'Despite what movies show, asteroids are actually very far apart from each other!',
+                        closeupDescription: 'A collection of rocky and metallic objects left over from the formation of the solar system.',
+                        details: { location: 'Between Mars and Jupiter', totalMass: 'Approx. 4% of the Moon' }
+                    },
+                    jupiter: {
+                        name: 'Jupiter', type: 'Planet', size: 36, distance: 280, speed: 1.3,
+                        visuals: { background: 'radial-gradient(circle, #CD853F, #D8CA9D, #F4E4BC, #B8860B)' },
+                        facts: [ 'Jupiter is the largest planet in our solar system', 'It has a giant red spot that\'s actually a huge storm', 'Jupiter has at least 79 moons' ],
+                        funFact: 'Jupiter\'s Great Red Spot is a storm that\'s been raging for over 400 years!',
+                        closeupDescription: 'A gas giant with swirling bands of clouds and the famous Great Red Spot storm.',
+                        details: { diameter: '139,820 km', gravity: '24.79 m/s²', dayLength: '9.9 hours' },
+                        moons: [
+                            { key: 'io', name: 'Io', size: 4, distance: 30, speed: 4, visuals: { background: '#FFFFE0' } },
+                            { key: 'europa', name: 'Europa', size: 4, distance: 40, speed: 3, visuals: { background: '#F5F5DC' } },
+                            { key: 'ganymede', name: 'Ganymede', size: 6, distance: 50, speed: 2, visuals: { background: '#D2B48C' } },
+                            { key: 'callisto', name: 'Callisto', size: 5, distance: 60, speed: 1, visuals: { background: '#808080' } }
+                        ]
+                    },
+                    saturn: {
+                        name: 'Saturn', type: 'Planet', size: 32, distance: 340, speed: 1.1,
+                        visuals: { background: 'radial-gradient(circle, #FFF8DC, #FAD5A5, #DEB887)' },
+                        facts: [ 'Saturn is famous for its beautiful ring system.', 'It\'s the least dense planet - it would float in water!', 'Saturn has at least 82 moons.' ],
+                        funFact: 'Saturn\'s rings are made mostly of ice particles and rocky debris!',
+                        closeupDescription: 'The ringed planet with spectacular ice and rock rings surrounding a golden gas giant.',
+                        details: { diameter: '116,460 km', gravity: '10.44 m/s²', dayLength: '10.7 hours' },
+                        moons: [
+                            { key: 'titan', name: 'Titan',  size: 6, distance: 50, speed: 1.5, visuals: { background: '#f4a460' } },
+                            { key: 'rhea', name: 'Rhea',  size: 3, distance: 60, speed: 1.2, visuals: { background: '#D3D3D3' } },
+                            { key: 'iapetus', name: 'Iapetus', size: 3, distance: 70, speed: 1, visuals: { background: '#A9A9A9' } },
+                            { key: 'enceladus', name: 'Enceladus', size: 2, distance: 40, speed: 2, visuals: { background: '#F5F5F5' } }
+                        ]
+                    },
+                    uranus: {
+                        name: 'Uranus', type: 'Planet', size: 24, distance: 400, speed: 0.8,
+                        visuals: { background: 'radial-gradient(circle, #87CEEB, #4FD0E7, #008B8B)' },
+                        facts: [ 'Uranus rotates on its side, like a rolling ball', 'It\'s the coldest planet in our solar system', 'Uranus has faint rings and 27 known moons' ],
+                        funFact: 'Uranus is so cold that scientists believe it might rain diamonds there!',
+                        closeupDescription: 'An ice giant tilted on its side with a beautiful blue-green color from methane in its atmosphere.',
+                        details: { diameter: '50,724 km', gravity: '8.69 m/s²', dayLength: '17.2 hours' }
+                    },
+                    neptune: {
+                        name: 'Neptune', type: 'Planet', size: 22, distance: 460, speed: 0.6,
+                        visuals: { background: 'radial-gradient(circle, #6495ED, #4169E1, #191970)' },
+                        facts: [ 'Neptune is the windiest planet with speeds up to 1,200 mph', 'It takes Neptune 165 Earth years to orbit the Sun once', 'Neptune has 14 known moons' ],
+                        funFact: 'Neptune\'s winds are three times stronger than Jupiter\'s and nine times stronger than Earth\'s!',
+                        closeupDescription: 'A deep blue ice giant with the fastest winds in the solar system and mysterious dark spots.',
+                        details: { diameter: '49,244 km', gravity: '11.15 m/s²', dayLength: '16.1 hours' }
+                    },
+                    pluto: {
+                        name: 'Pluto', type: 'Dwarf Planet', size: 10, distance: 520, speed: 0.4,
+                        visuals: { background: 'radial-gradient(circle at 35% 25%, #F5DEB3, #DEB887, #8B7355)' },
+                        facts: [ 'Pluto was reclassified as a dwarf planet in 2006', 'It has five known moons, with Charon being the largest', 'A day on Pluto equals 6.4 Earth days' ],
+                        funFact: 'Pluto has a giant heart-shaped glacier on its surface!',
+                        closeupDescription: 'A small, distant world with a heart-shaped feature and a complex relationship with its moon Charon.',
+                        details: { diameter: '2,377 km', gravity: '0.62 m/s²', dayLength: '6.4 Earth days' }
+                    },
+                    haumea: {
+                        name: 'Haumea', type: 'Dwarf Planet', size: 9, distance: 590, speed: 0.35, shape: 'egg',
+                        visuals: { background: 'radial-gradient(ellipse 70% 50% at center, #F5DEB3, #DEB887, #8B7355)' },
+                        facts: [ 'Haumea is egg-shaped due to its incredibly fast rotation', 'A day on Haumea lasts only 4 hours - one of the fastest in our solar system!', 'It has two small moons and a ring system' ],
+                        funFact: 'Haumea spins so fast it stretched itself into an egg shape!',
+                        closeupDescription: 'An elongated, egg-shaped dwarf planet that spins incredibly fast, causing its unique stretched form.',
+                        details: { diameter: '~1,632 km', gravity: '0.44 m/s²', dayLength: '3.9 hours' }
+                    },
+                    eris: {
+                        name: 'Eris', type: 'Dwarf Planet', size: 11, distance: 680, speed: 0.25,
+                        visuals: { background: 'radial-gradient(circle at 40% 30%, #F8F8FF, #E6E6FA, #D8BFD8)' },
+                        facts: [ 'Eris is one of the largest known dwarf planets', 'Its discovery helped change Pluto\'s classification', 'Eris has one known moon called Dysnomia' ],
+                        funFact: 'Eris is named after the Greek goddess of discord and strife!',
+                        closeupDescription: 'A distant, icy dwarf planet that sparked the reclassification of Pluto.',
+                        details: { diameter: '2,326 km', gravity: '0.82 m/s²', dayLength: '25.9 hours' }
+                    },
+                    sedna: {
+                        name: 'Sedna', type: 'Minor Planet', size: 9, 
+                        distance: 700, 
+                        speed: 0.15, extremeOrbit: true,
+                        visuals: { background: 'radial-gradient(circle at 30% 25%, #B22222, #8B0000, #800000)' },
+                        facts: [ 'Sedna has one of the most distant orbits in our solar system', 'It takes about 11,400 years to orbit the Sun once', 'Its actual orbit is much larger than depicted here for visibility.' ],
+                        funFact: 'Sedna is so far away that the Sun looks like just a bright star from there!',
+                        closeupDescription: 'A mysterious reddish object in the far reaches of our solar system, colder than we can imagine.',
+                        details: { diameter: '~995 km', gravity: '~0.33 m/s²', orbitalPeriod: '11,400 years' }
+                    },
+                    kuiperBelt: {
+                        name: 'Kuiper Belt', type: 'Kuiper Belt', size: 8, distance: 580, speed: 0.3, isCluster: true,
+                        visuals: { background: 'transparent' },
+                        facts: [ 'The Kuiper Belt is home to many icy objects and dwarf planets like Pluto', 'It extends from Neptune\'s orbit outward', 'Many comets come from the Kuiper Belt' ],
+                        funFact: 'The Kuiper Belt contains leftover pieces from when our solar system formed!',
+                        closeupDescription: 'A region of icy remnants and dwarf planets at the edge of our solar system.',
+                        details: { location: 'Beyond Neptune', notableObjects: 'Pluto, Haumea, Eris' }
+                    }
+                };
+
+                    // NEW: Enhanced moon data with proper details
+                    this.specialMoons = {
+                    // Earth's Moon
+                    moon: {
+                        name: 'The Moon', type: 'Moon of Earth',
+                        visuals: { background: 'radial-gradient(circle, #e0e0e0, #a9a9a9, #808080)' },
+                        facts: ['The Moon is Earth\'s only natural satellite.', 'Its gravitational influence is the primary driver of Earth\'s tides.', 'Humans first landed on the Moon in 1969 during the Apollo 11 mission.'],
+                        funFact: '🌕 The Moon is slowly drifting away from Earth at a rate of about 3.8 centimeters per year!',
+                        closeupDescription: 'A rocky, cratered world with no atmosphere, its surface is covered in a fine, grey dust.',
+                        details: { diameter: '3,474 km', gravity: '1.62 m/s²', orbitalPeriod: '27.3 Earth days' }
+                    },
+                    // Mars' Moons
+                    phobos: {
+                        name: 'Phobos', type: 'Moon of Mars',
+                        visuals: { background: 'radial-gradient(circle, #9d8b7b, #6b5b4b, #40362c)' },
+                        facts: ['Phobos is the larger of Mars\' two moons.', 'It is an irregularly shaped object, likely a captured asteroid.', 'It orbits Mars faster than Mars rotates, rising in the west and setting in the east.'],
+                        funFact: '💥 Phobos is getting closer to Mars and is expected to either crash into the planet or break up into a ring in about 50 million years.',
+                        closeupDescription: 'A small, lumpy, and heavily cratered moonlet.',
+                        details: { diameter: '22.5 km', gravity: '0.0057 m/s²', orbitalPeriod: '7.7 hours' }
+                    },
+                    deimos: {
+                        name: 'Deimos', type: 'Moon of Mars',
+                        visuals: { background: 'radial-gradient(circle, #c1b9b3, #a9a299, #7e756c)' },
+                        facts: ['Deimos is the smaller and outermost of Mars\' two moons.', 'Its craters are generally much smaller and smoother than those on Phobos.', 'Like Phobos, it is thought to be a captured asteroid.'],
+                        funFact: '🧍 From the surface of Mars, Deimos would appear not as a disk but as a bright star-like point of light.',
+                        closeupDescription: 'A tiny, smooth-looking moon with a thick layer of dust filling its craters.',
+                        details: { diameter: '12.4 km', gravity: '0.003 m/s²', orbitalPeriod: '30.3 hours' }
+                    },
+                    // Jupiter's Moons
+                    io: {
+                        name: 'Io', type: 'Moon of Jupiter',
+                        visuals: { background: 'radial-gradient(circle, #fff3a1, #f8d752, #e2a12f, #7a4600)' },
+                        facts: ['Io is the most volcanically active object in the Solar System.', 'It has over 400 active volcanoes, spewing sulfur plumes high into space.', 'Its volcanism is caused by the immense gravitational pull of Jupiter.'],
+                        funFact: '🌋 Io\'s surface is constantly being renewed by lava flows, meaning it has almost no impact craters.',
+                        closeupDescription: 'A hellish world of yellow, red, and black sulfur deposits, resembling a giant pizza.',
+                        details: { diameter: '3,642 km', gravity: '1.796 m/s²', orbitalPeriod: '1.8 Earth days' }
+                    },
+                    europa: {
+                        name: 'Europa', type: 'Moon of Jupiter',
+                        visuals: { background: 'radial-gradient(circle, #f5f5dc, #d2b48c, #a0522d)' },
+                        facts: ['Europa\'s surface is a vast sheet of water ice.', 'Scientists believe a massive liquid water ocean exists beneath the ice shell.', 'This subsurface ocean makes Europa a prime candidate in the search for extraterrestrial life.'],
+                        funFact: '🌊 Europa may contain more than twice the amount of water as all of Earth\'s oceans combined.',
+                        closeupDescription: 'A smooth, icy world crisscrossed by enormous cracks and reddish-brown streaks.',
+                        details: { diameter: '3,121 km', gravity: '1.314 m/s²', orbitalPeriod: '3.5 Earth days' }
+                    },
+                    ganymede: {
+                        name: 'Ganymede', type: 'Moon of Jupiter',
+                        visuals: { background: 'radial-gradient(circle, #c1b9b3, #8f867e, #5a524c)' },
+                        facts: ['Ganymede is the largest moon in the solar system.', 'It is larger than the planet Mercury.', 'It is the only moon known to have its own magnetic field.'],
+                        funFact: 'Ganymede has a thin oxygen atmosphere, but it\'s far too thin to support life as we know it.',
+                        closeupDescription: 'A cratered and grooved world of rock and ice, Ganymede shows evidence of a complex geological history.',
+                        details: { diameter: '5,268 km', gravity: '1.428 m/s²', orbitalPeriod: '7.15 Earth days' }
+                    },
+                    callisto: {
+                        name: 'Callisto', type: 'Moon of Jupiter',
+                        visuals: { background: 'radial-gradient(circle, #696969, #483d8b, #2f4f4f)' },
+                        facts: ['Callisto is the most heavily cratered object in the Solar System.', 'Its ancient surface is thought to be largely unchanged for billions of years.', 'Like Europa, it may harbor a subsurface saltwater ocean.'],
+                        funFact: '🎯 Callisto\'s surface is so old and saturated with craters that new impacts generally just erase old ones.',
+                        closeupDescription: 'A dark, ancient, and pockmarked world, appearing as a snapshot from the early solar system.',
+                        details: { diameter: '4,820 km', gravity: '1.235 m/s²', orbitalPeriod: '16.7 Earth days' }
+                    },
+                    titan: {
+                        name: 'Titan', type: 'Moon of Saturn',
+                        visuals: { background: 'radial-gradient(circle, #f4a460, #d2691e, #8b4513)' },
+                        facts: ['Titan is the second-largest moon and has a thick, nitrogen-rich atmosphere.', 'It is the only celestial body besides Earth with clear evidence of stable bodies of surface liquid.', 'The liquid on its surface is composed of methane and ethane.'],
+                        funFact: 'It rains liquid methane on Titan, filling up rivers, lakes, and seas.',
+                        closeupDescription: 'A hazy, orange world shrouded in a thick atmosphere, with a landscape shaped by liquid methane.',
+                        details: { diameter: '5,149 km', gravity: '1.352 m/s²', surfaceTemp: '-179 °C' }
+                    },
+                    rhea: {
+                    name: 'Rhea', type: 'Moon of Saturn',
+                    visuals: { background: 'radial-gradient(circle, #f0f8ff, #b0c4de, #778899)' },
+                    facts: ['Rhea is the second-largest moon of Saturn.', 'It is an icy body with a rocky core, similar in composition to its sister moon Dione.', 'It may have a tenuous atmosphere of oxygen and carbon dioxide.'],
+                    funFact: '💍 Scientists once thought Rhea might have its own faint ring system, but this has since been disproven.',
+                    closeupDescription: 'A bright, airless, and heavily cratered ice world.',
+                    details: { diameter: '1,527 km', gravity: '0.264 m/s²', orbitalPeriod: '4.5 Earth days' }
+                    },
+                    iapetus: {
+                        name: 'Iapetus', type: 'Moon of Saturn',
+                        visuals: { background: 'linear-gradient(to right, #2e2e2e 50%, #f5f5f5 50%)' },
+                        facts: ['Iapetus is famous for its dramatic two-tone coloration.', 'One hemisphere is as bright as snow, while the other is as dark as coal.', 'It also has a massive equatorial ridge, giving it a walnut-like shape.'],
+                        funFact: '🌗 The dark material is thought to be dust kicked up from other moons that has collected on Iapetus\'s leading hemisphere as it orbits Saturn.',
+                        closeupDescription: 'The "yin and yang" moon of Saturn, with one side bright white and the other pitch black.',
+                        details: { diameter: '1,469 km', gravity: '0.223 m/s²', orbitalPeriod: '79 Earth days' }
+                    },
+                    enceladus: {
+                        name: 'Enceladus', type: 'Moon of Saturn',
+                        visuals: { background: 'radial-gradient(circle, white, #f0f8ff, #e6e6fa)' },
+                        facts: ['Enceladus is one of the most reflective objects in the solar system.', 'It has huge geysers at its south pole that erupt plumes of water ice and vapor into space.', 'This water is believed to come from a global subsurface ocean.'],
+                        funFact: '💦 The plumes of Enceladus are the primary source of material for Saturn\'s E-ring!',
+                        closeupDescription: 'A brilliant white, highly reflective moon that actively sprays water from a hidden ocean into space.',
+                        details: { diameter: '504 km', gravity: '0.113 m/s²', orbitalPeriod: '1.4 Earth days' }
+                    }
+            };
+            // FIX: Calculate the total number of discoverable items
+            let moonCount = 0;
+            Object.values(this.celestialBodies).forEach(body => {
+                if (body.moons) {
+                    moonCount += body.moons.length;
+                }
+            });
+            this.totalDiscoverableObjects = Object.keys(this.celestialBodies).length + moonCount;
+
+                // Initialize rotation angles
+                Object.keys(this.celestialBodies).forEach(key => {
+                    this.rotationAngles[key] = Math.random() * 360;
+                });
+
+                this.init();
+            }
+
+            init() {
+                this.container = document.getElementById('game-container');
+                this.bodyElements = {};
+                this.createStars();
+                this.createCelestialBodies();
+                this.createControls();
+                this.createZoomControls(); // NEW: Add zoom buttons
+                this.setupKeyboardControls(); // NEW: Add keyboard shortcuts
+                this.render();
+                this.startAnimation();
+                this.container.addEventListener('wheel', (event) => this.handleZoom(event));
+            }
+
+            // FIXED: Keyboard controls implementation with better event handling
+            setupKeyboardControls() {
+                document.addEventListener('keydown', (event) => {
+                    // Don't intercept keys when typing in modals or inputs
+                    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+                        return;
+                    }
+
+                    switch(event.code) {
+                        case 'Space':
+                            event.preventDefault();
+                            this.toggleAnimation();
+                            console.log('Space pressed - toggling animation');
+                            break;
+                        case 'KeyR':
+                            event.preventDefault();
+                            this.resetGame();
+                            console.log('R pressed - resetting game');
+                            break;
+                        case 'KeyH':
+                            event.preventDefault();
+                            this.toggleHelp();
+                            console.log('H pressed - toggling help');
+                            break;
+                        case 'Escape':
+                            if (this.showCloseup) {
+                                event.preventDefault();
+                                this.closeCloseup();
+                                console.log('Escape pressed - closing modal');
+                            }
+                            break;
+                        case 'Equal':
+                        case 'NumpadAdd':
+                            event.preventDefault();
+                            this.zoomIn();
+                            console.log('Plus pressed - zooming in, scale:', this.scale);
+                            break;
+                        case 'Minus':
+                        case 'NumpadSubtract':
+                            event.preventDefault();
+                            this.zoomOut();
+                            console.log('Minus pressed - zooming out, scale:', this.scale);
+                            break;
+                    }
+                });
+            }
+
+            createCelestialBodies() {
+                this.bodyElements = {}; 
+                this.moonRotationAngles = {};
+
+                Object.entries(this.celestialBodies).forEach(([key, body]) => {
+                    const bodyEl = document.createElement('div');
+                    
+                    if (body.isCluster) {
+                        bodyEl.className = `celestial-body ${key} is-clickable`;
+                        bodyEl.style.width = body.size * 3 + 'px';
+                        bodyEl.style.height = body.size * 3 + 'px';
+                        bodyEl.style.backgroundColor = 'transparent';
+                        bodyEl.title = `Click to discover ${body.name}!`;
+                    } else {
+                        let classes = `celestial-body ${key} is-clickable`;
+                        if (body.type === 'Planet' || body.type === 'Dwarf Planet') {
+                            classes += ' planet';
+                        }
+                        bodyEl.className = classes;
+                        
+                        bodyEl.style.width = body.size + 'px';
+                        bodyEl.style.height = body.size + 'px';
+                        bodyEl.style.background = body.visuals.background;
+                        bodyEl.title = `Click to discover ${body.name}!`;
+
+                        if (body.shape === 'egg') bodyEl.classList.add('haumea');
+                        this.addPlanetFeatures(bodyEl, key);
+                    }
+                    
+                    bodyEl.addEventListener('click', () => this.handleBodyClick(key, body));
+                    this.container.appendChild(bodyEl);
+                    this.bodyElements[key] = bodyEl; 
+
+                    // FIX: Simplified moon creation logic
+                    if (body.moons && body.moons.length > 0) {
+                        body.moons.forEach(moon => {
+                            const moonEl = document.createElement('div');
+                            // All moons are now clickable
+                            moonEl.className = `celestial-body moon ${moon.key} is-clickable`;
+                            
+                            moonEl.style.width = moon.size + 'px';
+                            moonEl.style.height = moon.size + 'px';
+                            moonEl.style.background = moon.visuals.background;
+                            moonEl.title = moon.name;
+
+                            // Add a click listener to every moon
+                            moonEl.addEventListener('click', (event) => {
+                                event.stopPropagation(); // Prevents click from registering on the planet
+                                this.handleMoonClick(moon.key);
+                            });
+
+                            this.container.appendChild(moonEl);
+                            this.bodyElements[moon.key] = moonEl;
+                            this.moonRotationAngles[moon.key] = Math.random() * 360;
+                        });
+                    }
+                });
+            }
+
+            createStars() {
+                for (let i = 0; i < 150; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'stars';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 2 + 's';
+                    star.style.animationDuration = Math.random() * 4 + 3 + 's';
+                    this.container.appendChild(star);
+                }
+            }
+
+            createControls() {
+                const controls = document.createElement('div');
+                controls.className = 'controls';
+                controls.innerHTML = `
+                    <div>
+                        <button id="play-pause">${this.isAnimating ? 'Pause' : 'Play'}</button>
+                        <button id="reset" class="green">Reset</button>
+                        <button id="help" class="purple">Help</button>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 14px;">
+                        <div>⚡ Score: <span id="score">${this.score}</span></div>
+                        
+                        <div>Discovered: <span id="discovered">${this.discoveredBodies.size}</span>/${this.totalDiscoverableObjects}</div>
+
+                    </div>
+                `;
+                this.container.appendChild(controls);
+
+                document.getElementById('play-pause').addEventListener('click', () => this.toggleAnimation());
+                document.getElementById('reset').addEventListener('click', () => this.resetGame());
+                document.getElementById('help').addEventListener('click', () => this.toggleHelp());
+            }
+
+            // NEW: Create zoom control buttons
+            createZoomControls() {
+                const zoomControls = document.createElement('div');
+                zoomControls.className = 'zoom-controls';
+                zoomControls.innerHTML = `
+                    <button class="zoom-btn" id="zoom-in" title="Zoom In (Ctrl/Cmd + '+')">+</button>
+                    <button class="zoom-btn" id="zoom-out" title="Zoom Out (Ctrl/Cmd + '-')">−</button>
+                `;
+                this.container.appendChild(zoomControls);
+
+                document.getElementById('zoom-in').addEventListener('click', () => this.zoomIn());
+                document.getElementById('zoom-out').addEventListener('click', () => this.zoomOut());
+            }
+
+            // FIXED: Reduced zoom sensitivity for better control
+            zoomIn() {
+                const oldScale = this.scale;
+                this.scale = Math.min(this.scale + 0.1, 3.0); // Reduced from 0.3 to 0.1
+                console.log('Zoom in - Old scale:', oldScale, 'New scale:', this.scale);
+                this.render();
+            }
+
+            zoomOut() {
+                const oldScale = this.scale;
+                this.scale = Math.max(this.scale - 0.1, 0.2); // Reduced from 0.3 to 0.1
+                console.log('Zoom out - Old scale:', oldScale, 'New scale:', this.scale);
+                this.render();
+            }
+
+            toggleAnimation() {
+                this.isAnimating = !this.isAnimating;
+                document.getElementById('play-pause').textContent = this.isAnimating ? 'Pause' : 'Play';
+                if (this.isAnimating) {
+                    this.startAnimation();
+                }
+            }
+
+            resetGame() {
+                // FIX: Find and remove the completion banner when the game resets
+                const completionModal = this.container.querySelector('.completion-modal');
+                if (completionModal) {
+                    completionModal.remove();
+                }
+
+                this.score = 0;
+                this.discoveredBodies.clear();
+                this.closeCloseup(); // Closes the planet detail modal if it's open
+                
+                // Reset the visual state of all bodies to be undiscovered
+                Object.values(this.bodyElements).forEach(el => {
+                    if (el) {
+                        el.classList.remove('discovered');
+                        if (el.classList.contains('is-clickable')) {
+                            el.classList.add('undiscovered-hint');
+                        }
+                    }
+                });
+                Object.keys(this.celestialBodies).forEach(key => {
+                    this.rotationAngles[key] = Math.random() * 360;
+                });
+                this.render();
+            }
+            toggleHelp() {
+                this.showInfo = !this.showInfo;
+                this.render();
+            }
+
+            handleBodyClick(bodyKey, body) {
+                // NEW: Add discovery animation effect
+                const bodyEl = this.bodyElements[bodyKey];
+                if (bodyEl && !this.discoveredBodies.has(bodyKey)) {
+                    bodyEl.classList.add('discovery-ripple');
+                    setTimeout(() => {
+                        if (bodyEl) bodyEl.classList.remove('discovery-ripple');
+                    }, 700);
+                }
+
+                if (!this.discoveredBodies.has(bodyKey)) {
+                    this.discoveredBodies.add(bodyKey);
+                    this.score += 10;
+                }
+                this.selectedBody = { key: bodyKey, ...body };
+                this.showCloseup = true; // NEW: Track modal state
+                this.renderCloseupModal(); 
+            }
+
+            // PERFORMANCE FIX: Optimized animation loop with frame rate limiting
+            startAnimation() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+
+                const animate = (currentTime) => {
+                    if (!this.isAnimating) return;
+
+                    // Frame rate limiting for better performance
+                    if (currentTime - this.lastFrameTime < this.frameSkipThreshold) {
+                        this.animationId = requestAnimationFrame(animate);
+                        return;
+                    }
+                    this.lastFrameTime = currentTime;
+
+                    // Update planet angles
+                    Object.keys(this.celestialBodies).forEach(key => {
+                        const body = this.celestialBodies[key];
+                        if (body.speed) {
+                            this.rotationAngles[key] = (this.rotationAngles[key] + body.speed * 0.1) % 360;
+                        }
+                        if (body.moons) {
+                            body.moons.forEach(moon => {
+                                this.moonRotationAngles[moon.key] = (this.moonRotationAngles[moon.key] + moon.speed * 0.1) % 360;
+                            });
+                        }
+                    });
+
+                    this.render();
+                    this.animationId = requestAnimationFrame(animate);
+                };
+                this.animationId = requestAnimationFrame(animate);
+            }
+
+            // PERFORMANCE FIX: Optimized render method with caching
+            render() {
+                // Only remove dynamic elements, keep cached ones
+                const temporaryElements = this.container.querySelectorAll('.body-label, .asteroid-piece, .kuiper-piece');
+                temporaryElements.forEach(el => el.remove());
+
+                // Create or update cached orbital paths only when scale changes significantly
+                this.updateOrbitalPaths();
+
+                Object.entries(this.celestialBodies).forEach(([key, body]) => {
+                    this.updateBodyPosition(key, body);
+
+                    const angle = this.rotationAngles[key] || 0;
+                    let distance = body.distance * this.scale;
+                    if (body.extremeOrbit) {
+                         distance = (body.distance + (Math.sin(angle * Math.PI / 180) * 80)) * this.scale;
+                    }
+
+                    const x = Math.cos(angle * Math.PI / 180) * distance + (this.container.clientWidth / 2);
+                    const y = Math.sin(angle * Math.PI / 180) * distance + (this.container.clientHeight / 2);
+
+                    if (body.isCluster) {
+                        this.renderClusterPieces(key, body, x, y);
+                    }
+
+                    if (this.discoveredBodies.has(key)) {
+                        const label = document.createElement('div');
+                        label.className = 'body-label';
+                        label.textContent = body.name;
+                        const scaledSize = body.size * this.scale;
+                        label.style.left = (x - 15) + 'px';
+                        label.style.top = (y + scaledSize / 2 + 5) + 'px';
+                        this.container.appendChild(label);
+                    }
+                });
+
+                if (document.getElementById('score')) {
+                    document.getElementById('score').textContent = this.score;
+                    document.getElementById('discovered').textContent = this.discoveredBodies.size;
+                }
+                
+                this.renderHelpPanel();
+
+                if (this.discoveredBodies.size === Object.keys(this.celestialBodies).length && !this.container.querySelector('.completion-modal')) {
+                    this.renderCompletionModal();
+                }
+            // ... (keep the rest of the render function the same) ...
+                
+                // FIX: Check for completion against the accurate total
+                if (this.discoveredBodies.size === this.totalDiscoverableObjects && !this.container.querySelector('.completion-modal')) {
+                    this.renderCompletionModal();
+                }
+            }
+
+            // NEW: Cached orbital path creation
+            updateOrbitalPaths() {
+                Object.entries(this.celestialBodies).forEach(([key, body]) => {
+                    if (body.distance > 0 && !body.isCluster && !body.extremeOrbit) {
+                        let pathEl = this.cachedOrbitalPaths[key];
+                        if (!pathEl) {
+                            pathEl = document.createElement('div');
+                            pathEl.className = 'orbital-path';
+                            this.container.appendChild(pathEl);
+                            this.cachedOrbitalPaths[key] = pathEl;
+                        }
+                        
+                        const distance = body.distance * this.scale;
+                        pathEl.style.width = distance * 2 + 'px';
+                        pathEl.style.height = distance * 2 + 'px';
+                        pathEl.style.left = ((this.container.clientWidth / 2) - distance) + 'px';
+                        pathEl.style.top = ((this.container.clientHeight / 2) - distance) + 'px';
+                    }
+                });
+            }
+
+            // NEW: Optimized cluster rendering
+            renderClusterPieces(key, body, centerX, centerY) {
+                if (!this.cachedClusterPieces[key] || this.cachedClusterPieces[key].length === 0) {
+                    this.cachedClusterPieces[key] = [];
+                    const numObjects = key === 'asteroidBelt' ? 30 : 20;
+                    
+                    for (let i = 0; i < numObjects; i++) {
+                        const piece = document.createElement('div');
+                        piece.className = key === 'asteroidBelt' ? 'asteroid-piece' : 'kuiper-piece';
+                        this.container.appendChild(piece);
+                        
+                        this.cachedClusterPieces[key].push({
+                            element: piece,
+                            offsetAngle: Math.random() * 360,
+                            offsetDistance: (body.size * 0.5) + Math.random() * (body.size * 1.5)
+                        });
+                    }
+                }
+
+                // Update positions of cached pieces
+                this.cachedClusterPieces[key].forEach(pieceData => {
+                    const pieceX = centerX + Math.cos(pieceData.offsetAngle * Math.PI / 180) * (pieceData.offsetDistance * this.scale);
+                    const pieceY = centerY + Math.sin(pieceData.offsetAngle * Math.PI / 180) * (pieceData.offsetDistance * this.scale);
+                    
+                    pieceData.element.style.left = pieceX + 'px';
+                    pieceData.element.style.top = pieceY + 'px';
+                });
+            }
+
+            // CONSISTENCY FIX: Improved position calculation with consistent scaling
+            updateBodyPosition(key, body) {
+                const bodyEl = this.bodyElements[key];
+                if (!bodyEl) return;
+
+                if (body.isCluster) {
+                    const angle = this.rotationAngles[key] || 0;
+                    const distance = body.distance * this.scale;
+                    const x = Math.cos(angle * Math.PI / 180) * distance + (this.container.clientWidth / 2);
+                    const y = Math.sin(angle * Math.PI / 180) * distance + (this.container.clientHeight / 2);
+
+                    const scaledSize = body.size * 3 * this.scale;
+                    bodyEl.style.width = scaledSize + 'px';
+                    bodyEl.style.height = scaledSize + 'px';
+                    bodyEl.style.left = (x - scaledSize / 2) + 'px';
+                    bodyEl.style.top = (y - scaledSize / 2) + 'px';
+                    
+                    const isDiscovered = this.discoveredBodies.has(key);
+                    bodyEl.style.border = isDiscovered ? '2px dotted rgba(251, 191, 36, 0.4)' : 'none';
+                    return;
+                }
+
+                const angle = this.rotationAngles[key] || 0;
+                let distance = (body.distance || 0) * this.scale;
+                
+                if (body.extremeOrbit) {
+                    const eccentricity = 0.8;
+                    const semiMajor = body.distance * this.scale;
+                    distance = semiMajor * (1 - eccentricity * Math.cos(angle * Math.PI / 180));
+                }
+
+                const parentX = this.container.clientWidth / 2;
+                const parentY = this.container.clientHeight / 2;
+
+                const x = parentX + Math.cos(angle * Math.PI / 180) * distance;
+                const y = parentY + Math.sin(angle * Math.PI / 180) * distance;
+                
+                const scaledSize = (body.size || 0) * this.scale;
+                bodyEl.style.width = scaledSize + 'px';
+                bodyEl.style.height = scaledSize + 'px';
+                bodyEl.style.left = x - scaledSize / 2 + 'px';
+                bodyEl.style.top = y - scaledSize / 2 + 'px';
+
+                if (body.moons && body.moons.length > 0) {
+                    body.moons.forEach(moon => {
+                        const moonEl = this.bodyElements[moon.key];
+                        if (!moonEl) return;
+
+                        const moonAngle = this.moonRotationAngles[moon.key];
+                        const moonDistance = moon.distance * this.scale;
+
+                        const moonX = x + Math.cos(moonAngle * Math.PI / 180) * moonDistance;
+                        const moonY = y + Math.sin(moonAngle * Math.PI / 180) * moonDistance;
+                        
+                        const scaledMoonSize = moon.size * this.scale;
+                        moonEl.style.width = scaledMoonSize + 'px';
+                        moonEl.style.height = scaledMoonSize + 'px';
+                        moonEl.style.left = moonX - scaledMoonSize / 2 + 'px';
+                        moonEl.style.top = moonY - scaledMoonSize / 2 + 'px';
+
+                        // FIX: This block adds the missing logic to update the moon's visual state
+                        const isMoonDiscovered = this.discoveredBodies.has(moon.key);
+                        if (isMoonDiscovered) {
+                            moonEl.classList.add('discovered');
+                            moonEl.classList.remove('undiscovered-hint');
+                        } else {
+                            moonEl.classList.remove('discovered');
+                            if (moonEl.classList.contains('is-clickable')) {
+                                moonEl.classList.add('undiscovered-hint');
+                            }
+                        }
+                    });
+                }
+                
+                const isDiscovered = this.discoveredBodies.has(key);
+                if (isDiscovered) {
+                    bodyEl.classList.add('discovered');
+                    bodyEl.classList.remove('undiscovered-hint');
+                } else {
+                    bodyEl.classList.remove('discovered');
+                    if (bodyEl.classList.contains('is-clickable')) {
+                        bodyEl.classList.add('undiscovered-hint');
+                    }
+                }
+            }
+
+            addPlanetFeatures(bodyEl, key) {
+                switch(key) {
+                    case 'jupiter':
+                        const jupiterSpot = document.createElement('div');
+                        jupiterSpot.className = 'jupiter-spot';
+                        bodyEl.appendChild(jupiterSpot);
+                        break;
+                    case 'saturn':
+                        for (let i = 1; i <= 3; i++) {
+                            const ring = document.createElement('div');
+                            ring.className = `saturn-rings ring${i}`;
+                            bodyEl.appendChild(ring);
+                        }
+                        break;
+                    case 'neptune':
+                        const neptuneSpot = document.createElement('div');
+                        neptuneSpot.className = 'neptune-spot';
+                        bodyEl.appendChild(neptuneSpot);
+                        break;
+                    case 'earth':
+                        const clouds = document.createElement('div');
+                        clouds.className = 'earth-clouds';
+                        bodyEl.appendChild(clouds);
+                        break;
+                }
+            }
+
+            // ENHANCED HELP: More discoverable and informative help panel
+            renderHelpPanel() {
+                const existingHelp = this.container.querySelector('.help-panel');
+                if (existingHelp) {
+                    existingHelp.remove();
+                }
+
+                if (this.showInfo) {
+                    const helpPanel = document.createElement('div');
+                    helpPanel.className = 'help-panel';
+                    helpPanel.innerHTML = `
+                        <h3>How to Play</h3>
+                        <ul>
+                            <li>🖱️ Click on glowing objects to discover them</li>
+                            <li>❓ Look for objects with "?" markers - they're clickable!</li>
+                            <li>⭐ Earn 10 points for each discovery</li>
+                            <li>🔄 Watch the orbits in motion</li>
+                            <li>📚 Click discovered objects again for detailed info</li>
+                            <li>🌙 Some moons are clickable too!</li>
+                            <li>🏆 Discover all ${Object.keys(this.celestialBodies).length} objects to win!</li>
+                        </ul>
+                        <br>
+                        <h3>Controls</h3>
+                        <ul>
+                            <li>🖱️ Mouse wheel: Zoom in/out</li>
+                            <li>⌨️ Space: Pause/Play animation</li>
+                            <li>⌨️ H: Toggle this help</li>
+                            <li>⌨️ R: Reset game</li>
+                            <li>⌨️ Esc: Close modals</li>
+                            <li>⌨️ Ctrl/Cmd + +/-: Zoom</li>
+                        </ul>
+                    `;
+                    this.container.appendChild(helpPanel);
+                }
+            }
+
+            renderCloseupModal() {
+                const oldModal = this.container.querySelector('.closeup-modal');
+                if (oldModal) oldModal.remove();
+
+                const body = this.selectedBody;
+
+                let backButtonHTML = '';
+                if (body.type.includes('Moon of')) {
+                    const parentPlanetKey = body.type.split('Moon of ')[1].toLowerCase();
+                    backButtonHTML = `<button class="back-button" data-planet-key="${parentPlanetKey}">← Back to ${parentPlanetKey}</button>`;
+                }
+
+                const modal = document.createElement('div');
+                modal.className = 'closeup-modal';
+
+                let moonsHTML = '';
+                if (body.moons && body.moons.length > 0) {
+                    moonsHTML = `
+                        <div class="moons-section">
+                            <h3>Notable Moons:</h3>
+                            <ul class="moons-list">
+                                ${body.moons.map(moon => {
+                                    // FIX: Removed the 'if (moon.isSpecial)' check.
+                                    // All moons are now treated as clickable links.
+                                    return `<li class="moon-item"><span class="moon-clickable" data-moon-key="${moon.key}">${moon.name} (Click to explore)</span></li>`;
+                                }).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                modal.innerHTML = `
+                    <div class="closeup-content">
+                        <div class="closeup-header">
+                            <div>
+                                <div class="closeup-title">${body.name}</div>
+                                <div class="closeup-type">${body.type}</div>
+                            </div>
+                            <button class="close-button">×</button>
+                        </div>
+                        ${backButtonHTML} 
+                        <div class="planet-visual" style="background: ${body.visuals.background}"></div>
+                        <div class="planet-description">${body.closeupDescription}</div>
+                        <div class="fun-fact">${body.funFact}</div>
+                        <div class="facts-section">
+                            <h3>Quick Stats:</h3>
+                            <ul class="facts-list">
+                                ${Object.entries(body.details).map(([key, value]) => `<li><strong>${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</strong> ${value}</li>`).join('')}
+                            </ul>
+                            <br>
+                            <h3>Cool Facts:</h3>
+                            <ul class="facts-list">
+                                ${body.facts.map(fact => `<li>• ${fact}</li>`).join('')}
+                            </ul>
+                        </div>
+                        ${moonsHTML}
+                    </div>
+                `;
+            
+                this.container.appendChild(modal);
+                
+                modal.querySelector('.close-button').addEventListener('click', () => this.closeCloseup());
+                modal.querySelectorAll('.moon-clickable').forEach(moonEl => {
+                    moonEl.addEventListener('click', (event) => this.handleMoonClick(event.target.dataset.moonKey));
+                });
+
+                const backButton = modal.querySelector('.back-button');
+                if (backButton) {
+                    backButton.addEventListener('click', (event) => this.handlePlanetClick(event.target.dataset.planetKey));
+                }
+            }
+
+            handlePlanetClick(planetKey) {
+                this.selectedBody = this.celestialBodies[planetKey];
+                this.renderCloseupModal();
+            }
+
+            // SYNTAX FIX: Complete the completion modal with proper closing brace
+            renderCompletionModal() {
+                const existingModal = this.container.querySelector('.completion-modal');
+                if (existingModal) {
+                    return;
+                }
+
+                const modal = document.createElement('div');
+                modal.className = 'completion-modal';
+                modal.innerHTML = `
+                    <div class="completion-content">
+                        <h2>🎉 Congratulations! 🎉</h2>
+                        <p style="font-size: 18px; margin-bottom: 16px;">You've discovered our entire solar system!</p>
+                        <p style="font-size: 16px; margin-bottom: 24px;">Final Score: ${this.score} points</p>
+                        <button id="play-again-btn">Explore Again!</button>
+                    </div>
+                `;
+                this.container.appendChild(modal);
+                document.getElementById('play-again-btn').addEventListener('click', () => this.resetGame());
+            }
+
+            closeCloseup() {
+                this.selectedBody = null;
+                this.showCloseup = false;
+                const modal = this.container.querySelector('.closeup-modal');
+                if (modal) {
+                    modal.remove();
+                }
+            }
+
+            // FIXED: Much gentler mouse wheel zoom for better control
+            handleZoom(event) {
+                event.preventDefault();
+
+                const oldScale = this.scale;
+                const zoomAmount = 0.03; // Reduced from 0.1 to 0.03 for gentler zoom
+                
+                if (event.deltaY < 0) {
+                    this.scale = Math.min(this.scale + zoomAmount, 3.0);
+                } else {
+                    this.scale = Math.max(this.scale - zoomAmount, 0.2);
+                }
+
+                // Only re-render if scale actually changed
+                if (this.scale !== oldScale) {
+                    console.log('Mouse zoom - Old scale:', oldScale, 'New scale:', this.scale);
+                    this.render();
+                }
+            }
+
+            handleMoonClick(moonKey) {
+                // NEW: Add discovery animation for moons too
+                const moonEl = this.bodyElements[moonKey];
+                if (moonEl && !this.discoveredBodies.has(moonKey)) {
+                    moonEl.classList.add('discovery-ripple');
+                    setTimeout(() => {
+                        if (moonEl) moonEl.classList.remove('discovery-ripple');
+                    }, 700);
+                    
+                    // Award points for discovering special moons
+                    this.discoveredBodies.add(moonKey);
+                    this.score += 5; // Less points than planets, but still rewarding
+                }
+
+                const moonData = this.specialMoons[moonKey];
+                if (moonData) {
+                    this.selectedBody = moonData;
+                    this.showCloseup = true;
+                    this.renderCloseupModal();
+                }
+            }
+        }
+
+        // Initialize the game when the page loads
+        let game;
+        window.addEventListener('load', () => {
+            game = new SolarSystemGame();
+        });
+    </script>
+</body>
+</html>
